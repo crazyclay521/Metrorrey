@@ -120,26 +120,20 @@ public class MetrorreyApp extends JFrame {
     private ArrayList<PasoRuta> calcularRuta(Estacion inicio, Estacion meta, boolean horaPunta, boolean movilidadReducida) {
         PriorityQueue<NodoAEstrella> colaAbiertos = new PriorityQueue<>();
         HashMap<String, Double> mapaMejoresCostes = new HashMap<>();
-
         double penalizacionTransbordo = 90.0;
         double factorMultiplicadorTramo = 1.0;
-
         if (horaPunta) {
             penalizacionTransbordo = 140.0;
             factorMultiplicadorTramo = 1.20;
         }
-
         if (movilidadReducida) {
             penalizacionTransbordo = penalizacionTransbordo + 180.0;
         }
-
         double heuristicaInicial = inicio.distanciaA(meta);
         colaAbiertos.add(new NodoAEstrella(inicio, -1, 0.0, heuristicaInicial, null));
         mapaMejoresCostes.put(inicio.nombre + "_-1", 0.0);
-
         while (!colaAbiertos.isEmpty()) {
             NodoAEstrella nodoActual = colaAbiertos.poll();
-
             if (nodoActual.estacion.equals(meta)) {
                 ArrayList<PasoRuta> listaCamino = new ArrayList<>();
                 NodoAEstrella cursor = nodoActual;
@@ -149,23 +143,19 @@ public class MetrorreyApp extends JFrame {
                 }
                 return listaCamino;
             }
-
             String identificadorActual = nodoActual.estacion.nombre + "_" + nodoActual.lineaActual;
             if (mapaMejoresCostes.containsKey(identificadorActual) && mapaMejoresCostes.get(identificadorActual) < nodoActual.g) {
                 continue;
             }
-
             for (int i = 0; i < conexiones.size(); i++) {
                 Conexion tramo = conexiones.get(i);
                 if (!tramo.origen.equals(nodoActual.estacion)) {
                     continue;
                 }
-
                 double costePorTransbordo = 0.0;
                 if (nodoActual.lineaActual != -1 && nodoActual.lineaActual != tramo.linea) {
                     costePorTransbordo = penalizacionTransbordo;
                 }
-
                 double nuevoCosteG = nodoActual.g + (tramo.distancia * factorMultiplicadorTramo) + costePorTransbordo;
                 String identificadorVecino = tramo.destino.nombre + "_" + tramo.linea;
 
@@ -385,12 +375,16 @@ public class MetrorreyApp extends JFrame {
         String textoClima = " | Clima: " + climaActual;
         if (retrasoClima > 0) textoClima = textoClima + " (+" + retrasoClima + " min)";
 
+        double costeG = 0.0;
+        if (!rutaActual.isEmpty()) costeG = rutaActual.get(rutaActual.size() - 1).g;
+
         int llegadaTotal = (minutosTotales + tiempoTotal) % 1440;
         int horaLlegada = llegadaTotal / 60;
         int minLlegada = llegadaTotal % 60;
         String textoLlegada = String.format("%02d:%02d", horaLlegada, minLlegada);
         lblResultado.setText("Estaciones: " + rutaActual.size() + " | Transbordos: " + transbordos
                 + " | Tiempo: " + tiempoTotal + " min aprox | Llegada: " + textoLlegada
+                + " | Coste (g): " + String.format("%.1f", costeG)
                 + " | " + textoHorario + textoMinusvalido + textoClima);
         panelMapa.repaint();
     }
