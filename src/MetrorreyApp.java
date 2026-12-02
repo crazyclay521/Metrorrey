@@ -414,8 +414,13 @@ public class MetrorreyApp extends JFrame {
         }
 
         private Image cargarImagen(String nombreArchivo) {
-            java.io.File archivo = new java.io.File(nombreArchivo);
-            if (archivo.exists()) return new ImageIcon(archivo.getAbsolutePath()).getImage();
+            java.net.URL url = getClass().getResource("/" + nombreArchivo);
+            if (url != null) return new ImageIcon(url).getImage();
+            String[] rutas = {nombreArchivo, "src/" + nombreArchivo, "../" + nombreArchivo};
+            for (int i = 0; i < rutas.length; i++) {
+                java.io.File archivo = new java.io.File(rutas[i]);
+                if (archivo.exists()) return new ImageIcon(archivo.getAbsolutePath()).getImage();
+            }
             return null;
         }
 
